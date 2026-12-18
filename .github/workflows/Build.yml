@@ -212,6 +212,7 @@ jobs:
               @Suppress("OVERRIDE_DEPRECATION")
               override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
           }
+
           class MainActivity : Activity() {
 
               private val accent = Color.parseColor("#4F8CFF")
@@ -253,23 +254,23 @@ jobs:
                   refreshFavRow()
                   favRow.post { favRow.getChildAt(0)?.requestFocus() }
               }
-
-              // ---------------------------------------------------------------- UI
+                            // ---------------------------------------------------------------- UI
 
               private fun buildUi(): View {
                   val root = FrameLayout(this)
 
-                  val base = GradientDrawable(
-                      GradientDrawable.Orientation.TL_BR,
-                      intArrayOf(Color.parseColor("#080C14"), Color.parseColor("#101726"), Color.parseColor("#090D16"))
-                  )
-                  val glow = GradientDrawable().apply {
-                      gradientType = GradientDrawable.RADIAL_GRADIENT
-                      gradientRadius = u * 65
-                      setGradientCenter(0.12f, 0.05f)
-                      colors = intArrayOf(Color.parseColor("#334F8CFF"), Color.parseColor("#004F8CFF"))
-                  }
-                  root.background = LayerDrawable(arrayOf<Drawable>(base, glow))
+                  root.setBackgroundColor(Color.BLACK)
+                  root.addView(ImageView(this).apply {
+                      scaleType = ImageView.ScaleType.CENTER_CROP
+                      setImageResource(R.drawable.arka_plan)
+                  }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                  // Yazılar okunsun diye üstte hafif, altta güçlü karartma
+                  root.addView(View(this).apply {
+                      background = GradientDrawable(
+                          GradientDrawable.Orientation.TOP_BOTTOM,
+                          intArrayOf(Color.parseColor("#8C060A12"), Color.parseColor("#33060A12"), Color.parseColor("#E6060A12"))
+                      )
+                  }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
                   content = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -426,6 +427,7 @@ jobs:
 
                   return root
               }
+
               private fun makeTab(label: String, selected: Boolean, click: () -> Unit): View {
                   val idle = Color.parseColor("#B3FFFFFF")
                   val tv = TextView(this)
@@ -520,8 +522,7 @@ jobs:
                   item.layoutParams = LinearLayout.LayoutParams(px(12f), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = px(0.4f) }
                   return item
               }
-
-              // ---------------------------------------------------------------- Veri
+                            // ---------------------------------------------------------------- Veri
 
               private fun loadApps() {
                   val list = ArrayList<AppItem>()
@@ -714,11 +715,16 @@ jobs:
           }
           CAGAN_EOF
 
+      - name: Arka plan fotografini ekle
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp arka_plan.jpg app/src/main/res/drawable-nodpi/arka_plan.jpg
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+      - name: Android lisanslari kabul et
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
